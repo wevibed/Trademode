@@ -1,0 +1,24 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q TraderLauncher.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - run: gradle -p src assembleDebug --no-daemon
+      - run: gh release create v${{ github.run_number }} src/app/build/outputs/apk/debug/app-debug.apk --title "Trader Launcher ${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
